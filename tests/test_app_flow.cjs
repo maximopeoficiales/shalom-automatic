@@ -54,10 +54,17 @@ async function setup({ mapAvailable = true, reducedMotion = false, agencyCatalog
   const map = {
     views: [],
     zoom: 5,
+    center: null,
+    invalidations: 0,
     listeners: {},
-    setView(...args) { this.views.push(args); this.zoom = args[1] || this.zoom; return this; },
+    setView(...args) {
+      this.views.push(args);
+      this.center = args[0];
+      this.zoom = args[1] || this.zoom;
+      return this;
+    },
     fitBounds() { return this; },
-    invalidateSize() {},
+    invalidateSize() { this.invalidations += 1; },
     getZoom() { return this.zoom; },
     getBounds() { return { contains() { return true; } }; },
     on(event, listener) { this.listeners[event] = listener; },
@@ -67,13 +74,15 @@ async function setup({ mapAvailable = true, reducedMotion = false, agencyCatalog
   let tileError;
   const leaflet = {
     map: () => map,
+    divIcon: (options) => options,
     tileLayer: () => ({
       addTo: () => {},
       on(event, listener) { if (event === "tileerror") tileError = listener; },
     }),
-    marker: ([lat, lon]) => {
+    marker: ([lat, lon], options) => {
       const marker = {
         point: [lat, lon],
+        icon: options?.icon,
         listeners: {},
         addTo() { if (!markers.includes(this)) markers.push(this); return this; },
         remove() {
@@ -84,6 +93,8 @@ async function setup({ mapAvailable = true, reducedMotion = false, agencyCatalog
         on(event, listener) { this.listeners[event] = listener; },
         getLatLng() { return this.point; },
         openPopup() { this.openCount = (this.openCount || 0) + 1; },
+        closePopup() { this.closeCount = (this.closeCount || 0) + 1; },
+        setIcon(icon) { this.icon = icon; return this; },
       };
       return marker;
     },
@@ -150,7 +161,7 @@ async function setup({ mapAvailable = true, reducedMotion = false, agencyCatalog
 }
 
 test("list choice announces selection and advances only to map", async () => {
-  const { get, map } = await setup({ reducedMotion: true });
+  const { get, map, markers } = await setup({ reducedMotion: true });
   get("#agency-list").children[0].children[0].click();
 
   assert.match(get("#selection-summary").children[1].textContent, /First Branch/);
@@ -160,6 +171,8 @@ test("list choice announces selection and advances only to map", async () => {
   assert.equal(get("#step-2-title").scrollOptions.behavior, "instant");
   assert.equal(get("#step-2-title").focusOptions.preventScroll, true);
   assert.equal(map.views.length, 2);
+  assert.equal(markers[0].openCount, 1);
+  assert.match(markers[0].icon.className, /is-selected/);
   assert.equal(get(".form-section").hidden, true);
   assert.equal(get("#progress-review").attributes["aria-current"], "step");
 });
@@ -176,12 +189,14 @@ test("marker and popup selection require explicit confirmation before details", 
   zoomMap();
   const initialViews = map.views.length;
   markers[0].listeners.click();
-  assert.equal(map.views.length, initialViews);
+  assert.equal(map.views.length, initialViews + 1);
+  assert.deepEqual(map.center, markers[0].getLatLng());
   assert.equal(get("#step-2-title").scrollCount || 0, 0);
   assert.equal(get("#form-title").scrollCount || 0, 0);
 
   markers[1].popup.children[2].children[0].click();
-  assert.equal(map.views.length, initialViews);
+  assert.equal(map.views.length, initialViews + 2);
+  assert.deepEqual(map.center, markers[1].getLatLng());
   assert.match(get("#selection-summary").children[1].textContent, /Second Branch/);
   assert.equal(get("#form-title").scrollCount || 0, 0);
   assert.equal(get(".form-section").hidden, true);
@@ -273,14 +288,29 @@ test("agency without verified coordinates replaces the map with an address fallb
 });
 
 test("change agency reopens search and invalidates the prior confirmation", async () => {
-  const { get } = await setup();
+  const { get, markers } = await setup();
   get("#agency-list").children[0].children[0].click();
+  assert.match(markers[0].icon.className, /is-selected/);
   get("#confirm-agency").click();
   get("#change-confirmed-agency").click();
+  assert.doesNotMatch(markers[0].icon.className, /is-selected/);
   assert.equal(get("#confirm-agency").disabled, true);
   assert.equal(get(".form-section").hidden, true);
   assert.equal(get("#progress-search").attributes["aria-current"], "step");
   assert.equal(get("#agency-search").scrollCount, 1);
   get("#customer-form").listeners.submit({ preventDefault() {} });
   assert.match(get("#form-error").textContent, /Selecciona una agencia/);
+});
+
+test("new agency selection recenters map after changing from a moved view", async () => {
+  const { get, map, markers } = await setup();
+  map.center = [-16.4, -71.5];
+  map.zoom = 18;
+
+  get("#change-agency").click();
+  get("#agency-list").children[1].children[0].click();
+
+  assert.deepEqual(map.center, markers[1].getLatLng());
+  assert.equal(map.zoom, 13);
+  assert.ok(map.invalidations > 0);
 });

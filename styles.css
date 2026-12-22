@@ -1452,6 +1452,41 @@ body {
   border-radius: 15px;
 }
 
+.agency-map-marker {
+  background: transparent;
+  border: 0;
+}
+
+.agency-map-marker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgb(53 37 25 / 32%));
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.agency-map-marker path {
+  fill: #1678b8;
+  stroke: #fffdfa;
+  stroke-width: 2.5px;
+}
+
+.agency-map-marker circle {
+  fill: #fffdfa;
+}
+
+.agency-map-marker.is-selected svg {
+  filter: drop-shadow(0 2px 5px rgb(53 37 25 / 48%));
+  transform: scale(1.12);
+  transform-origin: 50% 100%;
+}
+
+.agency-map-marker.is-selected path {
+  fill: var(--brand-action);
+  stroke-width: 3px;
+}
+
 .map-status {
   margin: 8px 0 0;
   color: var(--text-secondary);
@@ -1515,12 +1550,26 @@ body {
 
 @media (max-width: 520px) {
   .progress {
-    gap: 2px;
-    padding-block: 8px;
+    gap: 4px;
+    padding-block: 6px 10px;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
   .progress li {
-    padding-inline: 3px;
+    min-width: 0;
+    padding: 8px 2px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .progress li[aria-current="step"] {
+    color: var(--text-main);
+    background: var(--playful-wash);
+    font-weight: 700;
   }
 
   .form-section {

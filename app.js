@@ -113,6 +113,7 @@ function initializeMap() {
     throw new Error("No se pudo cargar el mapa. Revisa tu conexión e intenta actualizar.");
   }
 
+  const agencyIcon = createAgencyMarkerIcon(false);
   map = L.map("agency-map", {
     scrollWheelZoom: false,
     minZoom: 4,
@@ -134,7 +135,7 @@ function initializeMap() {
   const mappedAgencies = agencies.filter(hasVerifiedCoordinates);
 
   for (const agency of mappedAgencies) {
-    const marker = L.marker([agency.latitude, agency.longitude]);
+    const marker = L.marker([agency.latitude, agency.longitude], { icon: agencyIcon });
     marker.bindPopup(createPopupContent(agency));
     marker.on("click", () => selectAgency(agency.id, "map"));
     markerByAgencyId.set(agency.id, marker);
@@ -143,6 +144,20 @@ function initializeMap() {
   map.on("zoomend moveend", updateVisibleMarkers);
   updateVisibleMarkers();
   window.setTimeout(() => map.invalidateSize(), 0);
+}
+
+function createAgencyMarkerIcon(selected) {
+  return L.divIcon({
+    className: selected ? "agency-map-marker is-selected" : "agency-map-marker",
+    html:
+      '<svg viewBox="0 0 32 42" aria-hidden="true" focusable="false">' +
+      '<path d="M16 40S2 22 2 16a14 14 0 1 1 28 0c0 6-14 24-14 24Z" />' +
+      '<circle cx="16" cy="16" r="5.5" />' +
+      "</svg>",
+    iconSize: [32, 42],
+    iconAnchor: [16, 41],
+    popupAnchor: [0, -36],
+  });
 }
 
 function updateVisibleMarkers() {
@@ -320,6 +335,11 @@ function setProgress(step) {
 }
 
 function changeAgency() {
+  const previousMarker = markerByAgencyId.get(selectedAgencyId);
+  if (previousMarker) {
+    previousMarker.closePopup();
+    previousMarker.setIcon(createAgencyMarkerIcon(false));
+  }
   selectedAgencyId = null;
   confirmedAgencyId = null;
   elements.confirmAgency.disabled = true;
@@ -345,6 +365,11 @@ function selectAgency(agencyId, source) {
   const agency = agencies.find((item) => item.id === agencyId);
   if (!agency) return;
 
+  const previousMarker = markerByAgencyId.get(selectedAgencyId);
+  if (previousMarker && selectedAgencyId !== agency.id) {
+    previousMarker.closePopup();
+    previousMarker.setIcon(createAgencyMarkerIcon(false));
+  }
   if (selectedAgencyId !== agency.id) confirmedAgencyId = null;
   selectedAgencyId = agency.id;
   elements.confirmAgency.disabled = false;
@@ -383,10 +408,13 @@ function selectAgency(agencyId, source) {
   if (elements.confirmationModal.open) closeConfirmationModal();
 
   const marker = markerByAgencyId.get(agency.id);
-  if (source === "list" && marker && map) {
-    map.setView(marker.getLatLng(), Math.max(map.getZoom(), 13));
+  if (marker && map) {
+    marker.setIcon(createAgencyMarkerIcon(true));
+    map.invalidateSize({ pan: false });
+    const reviewZoom = source === "list" ? 13 : Math.max(map.getZoom(), 13);
+    map.setView(marker.getLatLng(), reviewZoom, { animate: false });
     updateVisibleMarkers();
-    if (!window.matchMedia("(max-width: 520px)").matches) marker.openPopup();
+    marker.openPopup();
   }
   if (source === "list") scrollToStep(elements.step2Title);
 }
