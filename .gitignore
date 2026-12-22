@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .playwright-mcp/
+.atl/
 mobile-preview.png
 /scripts/
 /tests/

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#794900">
+  <title>BabyLittleMax · Tres direcciones de diseño</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #352519;
+      --muted: #675747;
+      --brand: #794900;
+      --paper: #fffdfa;
+      --cream: #f8f2e9;
+      --line: #e6d8c9;
+      --green: #27633a;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #f4f0e9;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    button { font: inherit; }
+    .page { max-width: 1480px; margin: auto; padding: 42px clamp(18px, 4vw, 64px) 80px; }
+    .top { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 34px; }
+    .top-copy { max-width: 760px; }
+    .eyebrow { color: var(--brand); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin: 9px 0 12px; font: 400 clamp(38px, 5vw, 66px)/1.04 Georgia, serif; letter-spacing: -.045em; }
+    .top p { max-width: 690px; margin-bottom: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .stage-note { max-width: 240px; padding: 15px 17px; border-left: 3px solid var(--brand); background: var(--paper); color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .stage-note strong { display: block; color: var(--ink); margin-bottom: 3px; }
+    .concept { margin: 46px 0 66px; scroll-margin-top: 20px; }
+    .concept-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid #d8ccbd; }
+    .concept-head h2 { margin: 5px 0 5px; font: 400 clamp(28px, 3vw, 42px)/1.1 Georgia, serif; letter-spacing: -.035em; }
+    .concept-head p { max-width: 670px; margin: 0; color: var(--muted); line-height: 1.5; }
+    .concept-index { color: var(--brand); font: 400 42px/1 Georgia, serif; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 390px; align-items: start; gap: 20px; padding-top: 18px; }
+    figure { min-width: 0; margin: 0; }
+    figcaption { margin: 0 0 9px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .window { overflow: hidden; background: var(--paper); border: 1px solid #ded4c7; border-radius: 12px; box-shadow: 0 14px 35px #35251912; }
+    .desktop-window { min-height: 485px; }
+    .mobile-window { width: min(390px, 100%); min-height: 570px; margin-inline: auto; }
+    .chrome { height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; background: #f5f1eb; border-bottom: 1px solid #e9e1d8; }
+    .chrome i { width: 7px; height: 7px; background: #c9bdae; border-radius: 50%; }
+    .chrome span { margin-left: auto; color: #6d6257; font-size: 10px; }
+    .screen { min-height: 450px; }
+    .bar { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4%; border-bottom: 1px solid var(--line); }
+    .logo { display: flex; align-items: center; gap: 10px; color: var(--brand); font-size: 17px; font-weight: 750; letter-spacing: -.04em; }
+    .logo img { width: 42px; height: 42px; flex: none; object-fit: cover; border: 1px solid #e5d3b8; border-radius: 50%; }
+    .bar-note { color: var(--muted); font-size: 12px; }
+    .hero { padding: 22px 4% 19px; background: var(--cream); border-bottom: 1px solid var(--line); }
+    .hero h3 { max-width: 720px; margin: 0 0 5px; font: 400 clamp(25px, 2.6vw, 36px)/1.12 Georgia, serif; letter-spacing: -.03em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .steps { display: flex; gap: 0; margin: 0; padding: 0 4%; list-style: none; border-bottom: 1px solid var(--line); }
+    .steps li { flex: 1; padding: 11px 7px 9px; border-bottom: 3px solid transparent; color: var(--muted); font-size: 12px; text-align: center; }
+    .steps li[aria-current="step"] { color: var(--ink); border-color: var(--brand); font-weight: 700; }
+    .work { display: grid; grid-template-columns: minmax(235px, .85fr) minmax(0, 1.15fr); gap: 22px; padding: 20px 4% 22px; }
+    .work h4 { margin: 0 0 5px; font: 400 21px/1.2 Georgia, serif; }
+    .hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .search { min-height: 43px; display: flex; align-items: center; margin-bottom: 9px; padding: 0 11px; border: 1px solid #bba991; border-radius: 5px; color: #62564a; background: white; font-size: 13px; }
+    .result { padding: 11px 9px; border-bottom: 1px solid var(--line); }
+    .result.selected { padding-left: 12px; border-left: 4px solid var(--brand); background: var(--cream); }
+    .result strong, .result span { display: block; }
+    .result strong { font-size: 13px; line-height: 1.35; }
+    .result span { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .map { height: 205px; position: relative; overflow: hidden; background-color: #ece8df; background-image: linear-gradient(28deg, transparent 46%, #fffdfa 47% 50%, transparent 51%), linear-gradient(112deg, transparent 41%, #fffdfa 42% 45%, transparent 46%), linear-gradient(162deg, transparent 63%, #fffdfa 64% 67%, transparent 68%), linear-gradient(45deg, #d9e6db 0 15%, transparent 15%); border: 1px solid #d7cbbb; }
+    .map::before { content: ""; position: absolute; width: 29px; height: 29px; top: 43%; left: 49%; border: 5px solid white; border-radius: 50%; background: var(--brand); box-shadow: 0 2px 7px #35251966; }
+    .map-label { position: absolute; top: 13px; left: 12px; padding: 6px 8px; color: var(--ink); background: #fffdfaeF; font-size: 11px; }
+    .map-credit { position: absolute; right: 5px; bottom: 4px; padding: 2px 4px; color: #4a4138; background: #fffdfaeF; font-size: 10px; }
+    .selected { margin-top: 11px; color: var(--ink); font-size: 13px; line-height: 1.5; }
+    .selected strong { display: block; margin-bottom: 3px; font-size: 15px; }
+    .change { min-height: 40px; display: inline-flex; align-items: center; margin: 5px 10px 0 0; color: var(--brand); font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+    .confirm { min-height: 46px; padding: 0 20px; color: white; background: var(--brand); border: 0; border-radius: 5px; font-size: 14px; font-weight: 700; }
+    .offline { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .screen-foot { padding: 10px 4%; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    /* Direction 1 — tactile, editorial boutique. */
+    .editorial .screen { background: #fffdf9; }
+    .editorial .hero { padding-top: 27px; padding-bottom: 24px; }
+    .editorial .hero h3 { max-width: 590px; font-size: clamp(30px, 3.2vw, 44px); }
+    .editorial .work h4, .editorial .hero h3 { font-family: Georgia, "Times New Roman", serif; }
+    .editorial .result { padding-top: 13px; padding-bottom: 13px; }
+    .editorial .map { height: 225px; border-radius: 2px; }
+    .editorial .confirm { border-radius: 2px; }
+    /* Direction 2 — utility locator with map as the anchor. */
+    .locator .screen { background: #f7f8f6; }
+    .locator .bar { background: white; }
+    .locator .hero { background: white; }
+    .locator .work { grid-template-columns: minmax(0, 1.05fr) minmax(260px, .95fr); gap: 16px; }
+    .locator .review { order: -1; }
+    .locator .map { height: 255px; background-color: #e8eee8; }
+    .locator .result.selected { background: #eef3ee; border-left-color: #365e45; }
+    .locator .confirm { background: #365e45; }
+    .locator .steps li[aria-current="step"] { border-color: #365e45; }
+    .locator .search { border-radius: 4px; }
+    .locator .result strong { font-size: 14px; }
+    /* Direction 3 — playful, but the map and address remain the task. */
+    .playful .screen { background: #fffdfa; }
+    .playful .bar { background: #fff8ed; border-bottom-color: #ead8ba; }
+    .playful .hero { background: #f4eee2; }
+    .playful .hero h3 { font-family: Georgia, "Times New Roman", serif; }
+    .playful .work { gap: 25px; }
+    .playful .result.selected { background: #fff5e4; border-left-color: #a15b23; }
+    .playful .confirm { background: #a15b23; border-radius: 18px; }
+    .playful .steps li[aria-current="step"] { border-color: #a15b23; }
+    .playful .map { background-color: #eaece0; border-radius: 12px; }
+    .playful .map::before { background: #a15b23; }
+    .playful .selected { padding: 11px 13px; background: #fff8ed; border-radius: 10px; }
+    .mobile-window .bar { padding-inline: 15px; }
+    .mobile-window .bar-note { font-size: 11px; }
+    .mobile-window .hero { padding: 18px 17px 16px; }
+    .mobile-window .hero h3 { font-size: 28px; }
+    .mobile-window .steps { padding-inline: 8px; }
+    .mobile-window .steps li { padding-inline: 3px; font-size: 11px; }
+    .mobile-window .work { display: block; padding: 17px; }
+    .mobile-window .search-list { display: none; }
+    .mobile-window .review h4 { margin-bottom: 4px; }
+    .mobile-window .map { height: 195px; }
+    .mobile-window .confirm { width: 100%; margin-top: 8px; }
+    .mobile-window .change { margin-top: 8px; }
+    .mobile-window .screen-foot { margin-top: 12px; }
+    .locator.mobile-window .review { display: flex; flex-direction: column; }
+    .locator.mobile-window .map { order: 0; height: 210px; }
+    .locator.mobile-window .review h4 { order: -2; }
+    .locator.mobile-window .hint { order: -1; }
+    .locator.mobile-window .selected { order: 1; }
+    .locator.mobile-window .change { order: 2; }
+    .locator.mobile-window .confirm { order: 3; }
+    .playful.mobile-window .hero h3 { font-size: 27px; }
+    .playful.mobile-window .selected { padding: 10px 11px; }
+    .decision { display: grid; grid-template-columns: 140px 1fr 1fr; gap: 12px; margin-top: 13px; padding: 14px; border: 1px solid var(--line); background: var(--paper); font-size: 12px; line-height: 1.45; }
+    .decision strong { color: var(--brand); }
+    .decision span { color: var(--muted); }
+    .closing { margin-top: 40px; padding: 20px 0; border-top: 1px solid #d8ccbd; color: var(--muted); line-height: 1.6; }
+    .closing strong { color: var(--ink); }
+    @media (max-width: 980px) {
+      .pair { grid-template-columns: minmax(0, 1fr) 350px; gap: 14px; }
+      .work { grid-template-columns: minmax(190px, .85fr) minmax(0, 1.15fr); }
+      .locator .work { grid-template-columns: minmax(0, 1fr) minmax(205px, .9fr); }
+    }
+    @media (max-width: 760px) {
+      .page { padding-top: 28px; }
+      .top { display: block; }
+      .stage-note { margin-top: 18px; max-width: none; }
+      .pair { grid-template-columns: 1fr; }
+      .desktop-window { min-height: 0; }
+      .desktop-window .work { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+      .mobile-window { width: min(390px, 100%); }
+      .concept-head { align-items: start; }
+      .concept-index { font-size: 32px; }
+      .decision { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .desktop-window .work, .desktop-window.locator .work { grid-template-columns: 1fr; }
+      .desktop-window .review { order: 0; }
+      .desktop-window .search-list { order: 1; }
+      .mobile-window .steps li { font-size: 10px; }
+      .screen-foot { line-height: 1.45; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div class="top-copy">
+        <span class="eyebrow">Exploración de diseño · BabyLittleMax</span>
+        <h1>Tres maneras de elegir una agencia.</h1>
+        <p>Comparamos personalidad de marca, rapidez de búsqueda y una expresión más infantil. En las tres, la persona revisa y confirma la sede antes de ver sus datos.</p>
+      </div>
+      <aside class="stage-note"><strong>Etapa representada</strong>La agencia ya se eligió, pero todavía falta confirmar que nombre y dirección sean correctos.</aside>
+    </header>
+
+    <section class="concept editorial" aria-labelledby="direction-one">
+      <div class="concept-head">
+        <div><span class="eyebrow">01 · Identidad y confianza</span><h2 id="direction-one">Boutique editorial cálida</h2><p>El gesto de tienda está en el papel crema, el espacio y la tipografía editorial. El mapa y el botón conservan prioridad funcional.</p></div>
+        <span class="concept-index" aria-hidden="true">01</span>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Desktop · búsqueda junto a la revisión</figcaption><div class="window desktop-window"><div class="chrome"><i></i><i></i><i></i><span>Propuesta conceptual · desktop</span></div><div class="screen">
+          <header class="bar"><div class="logo"><img src="../assets/babylittlemax-mark.jpg" alt=""><span>BabyLittleMax</span></div><span class="bar-note">Tu pedido · agencia Shalom</span></header>
+          <div class="hero"><h3>Elige dónde recogerás tu pedido.</h3><p>Comprueba el nombre y la dirección de la agencia antes de confirmarla.</p></div>
+          <ol class="steps"><li>1 · Elegir sede</li><li aria-current="step">2 · Confirmar</li><li>3 · Tus datos</li><li>4 · Revisar mensaje</li></ol>
+          <div class="work"><section class="search-list"><h4>Agencias Shalom</h4><p class="hint">Busca por ciudad, dirección o nombre.</p><div class="search">⌕ &nbsp; Buscar una agencia</div><div class="result selected"><strong>Bagua Capital</strong><span>Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Amazonas</span><span>Elegida para revisar · aún no confirmada</span></div><div class="result"><strong>Otra sede del catálogo</strong><span>Selecciona una sede para ver su dirección.</span></div></section>
+          <section class="review"><h4>Revisa la sede elegida</h4><p class="hint">El mapa es ilustrativo. Verifica siempre la dirección escrita.</p><div class="map" role="img" aria-label="Esquema de mapa conceptual, ubicación no exacta"><span class="map-label">Esquema · ubicación no exacta</span><span class="map-credit">Vista conceptual</span></div><div class="selected"><strong>Bagua Capital</strong>Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Bagua - Amazonas</div><a class="change" href="#direction-one">Cambiar agencia</a><button class="confirm" type="button">Confirmar esta sede</button><p class="offline">Si el mapa no carga, usa esta dirección para confirmar.</p></section></div>
+          <footer class="screen-foot">Después de confirmar podrás ingresar los datos para preparar el mensaje.</footer>
+        </div></div></figure>
+        <figure><figcaption>Móvil · una tarea principal</figcaption><div class="window mobile-window"><div class="chrome"><i></i><i></i><i></i><span>390 px · conceptual</span></div><div class="screen">
+          <header class="bar"><div class="logo"><img src="../assets/babylittlemax-mark.jpg" alt=""><span>BabyLittleMax</span></div><span class="bar-note">Tu pedido</span></header>
+          <div class="hero"><h3>¿Es esta tu agencia?</h3><p>Comprueba el nombre y la dirección antes de confirmarla.</p></div>
+          <ol class="steps"><li>1 Elegir</li><li aria-current="step">2 Confirmar</li><li>3 Datos</li><li>4 Mensaje</li></ol>
+          <div class="work"><section class="review"><h4>Revisa la sede elegida</h4><p class="hint">Comprueba la dirección escrita; el esquema no es un mapa real.</p><div class="map" role="img" aria-label="Esquema conceptual de mapa, no ubicación exacta"><span class="map-label">Mapa ilustrativo</span><span class="map-credit">No exacto</span></div><div class="selected"><strong>Bagua Capital</strong>Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Bagua - Amazonas</div><a class="change" href="#direction-one">Cambiar agencia</a><button class="confirm" type="button">Confirmar esta sede</button><p class="offline">Si el mapa falla, confirma usando la dirección.</p></section></div>
+          <footer class="screen-foot">Propuesta estática · no solicita ni envía datos.</footer>
+        </div></div></figure>
+      </div>
+      <div class="decision"><strong>Qué aporta</strong><span>Más conexión con una boutique sin convertir el flujo en promoción.</span><span>Riesgo: si se amplía la decoración, puede alargar una tarea sencilla.</span></div>
+    </section>
+
+    <section class="concept locator" aria-labelledby="direction-two">
+      <div class="concept-head">
+        <div><span class="eyebrow">02 · Orientación y velocidad</span><h2 id="direction-two">Localizador funcional</h2><p>El mapa ancla la decisión en escritorio; la sede elegida mantiene nombre y dirección explícitos. En móvil, la dirección sigue antes que la acción.</p></div>
+        <span class="concept-index" aria-hidden="true">02</span>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Desktop · mapa primero, lista disponible</figcaption><div class="window desktop-window"><div class="chrome"><i></i><i></i><i></i><span>Propuesta conceptual · desktop</span></div><div class="screen">
+          <header class="bar"><div class="logo"><img src="../assets/babylittlemax-mark.jpg" alt=""><span>BabyLittleMax</span></div><span class="bar-note">Selección de agencia Shalom</span></header>
+          <div class="hero"><h3>Revisa la sede antes de confirmarla.</h3><p>Seleccionar en el mapa o la lista no confirma la agencia.</p></div>
+          <ol class="steps"><li>1 · Elegir sede</li><li aria-current="step">2 · Confirmar</li><li>3 · Tus datos</li><li>4 · Revisar mensaje</li></ol>
+          <div class="work"><section class="review"><h4>Ubicación seleccionada</h4><p class="hint">Vista conceptual. Consulta la dirección de texto para identificar la sede.</p><div class="map" role="img" aria-label="Esquema de mapa conceptual, ubicación no exacta"><span class="map-label">Mapa ilustrativo · no exacto</span><span class="map-credit">Vista conceptual</span></div><div class="selected"><strong>Bagua Capital</strong>Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Amazonas</div><a class="change" href="#direction-two">Cambiar agencia</a><button class="confirm" type="button">Confirmar esta sede</button></section>
+          <section class="search-list"><h4>Busca otra sede</h4><p class="hint">Filtra por ciudad, distrito o dirección.</p><div class="search">⌕ &nbsp; Buscar por nombre o ubicación</div><div class="result selected"><strong>Bagua Capital</strong><span>Elegida para revisar · todavía no confirmada</span></div><div class="result"><strong>Ver más resultados</strong><span>Las 510 agencias permanecen accesibles desde la búsqueda.</span></div><p class="offline">Sin mapa: revisa la dirección y confirma desde el resumen.</p></section></div>
+          <footer class="screen-foot">La geolocalización ordena resultados; tú eliges la sede.</footer>
+        </div></div></figure>
+        <figure><figcaption>Móvil · mapa de referencia, resumen como fuente</figcaption><div class="window mobile-window"><div class="chrome"><i></i><i></i><i></i><span>390 px · conceptual</span></div><div class="screen">
+          <header class="bar"><div class="logo"><img src="../assets/babylittlemax-mark.jpg" alt=""><span>BabyLittleMax</span></div><span class="bar-note">Tu pedido</span></header>
+          <div class="hero"><h3>Revisa esta sede.</h3><p>Confirma cuando nombre y dirección sean correctos.</p></div>
+          <ol class="steps"><li>1 Elegir</li><li aria-current="step">2 Confirmar</li><li>3 Datos</li><li>4 Mensaje</li></ol>
+          <div class="work"><section class="review"><h4>Bagua Capital</h4><p class="hint">Dirección seleccionada · falta confirmar</p><div class="map" role="img" aria-label="Esquema conceptual, no ubicación exacta"><span class="map-label">Vista ilustrativa</span><span class="map-credit">No exacto</span></div><div class="selected">Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Bagua - Amazonas</div><p class="offline">Si el mapa falla, esta dirección sigue disponible para revisar.</p><a class="change" href="#direction-two">Cambiar agencia</a><button class="confirm" type="button">Confirmar esta sede</button></section></div>
+          <footer class="screen-foot">La ubicación cercana no elige por ti.</footer>
+        </div></div></figure>
+      </div>
+      <div class="decision"><strong>Qué aporta</strong><span>La geografía es el primer lenguaje y comparar ubicaciones puede resultar rápido.</span><span>Riesgo: perder el tono de tienda y competir con demasiados marcadores.</span></div>
+    </section>
+
+    <section class="concept playful" aria-labelledby="direction-three">
+      <div class="concept-head">
+        <div><span class="eyebrow">03 · Cercanía infantil moderada</span><h2 id="direction-three">Amable y colorida</h2><p>Un acento cálido y superficies suaves aportan cercanía. El nombre de la sede y su dirección conservan más peso que los adornos.</p></div>
+        <span class="concept-index" aria-hidden="true">03</span>
+      </div>
+      <div class="pair">
+        <figure><figcaption>Desktop · acentos suaves, misma jerarquía</figcaption><div class="window desktop-window"><div class="chrome"><i></i><i></i><i></i><span>Propuesta conceptual · desktop</span></div><div class="screen">
+          <header class="bar"><div class="logo"><img src="../assets/babylittlemax-mark.jpg" alt=""><span>BabyLittleMax</span></div><span class="bar-note">Un paso para coordinar tu pedido</span></header>
+          <div class="hero"><h3>Tu pedido empieza por elegir bien la sede.</h3><p>Encuentra una agencia Shalom y comprueba sus datos antes de continuar.</p></div>
+          <ol class="steps"><li>1 · Elegir sede</li><li aria-current="step">2 · Confirmar</li><li>3 · Tus datos</li><li>4 · Revisar mensaje</li></ol>
+          <div class="work"><section class="search-list"><h4>Busca tu agencia</h4><p class="hint">Puedes escribir ciudad, distrito o dirección.</p><div class="search">⌕ &nbsp; Buscar una sede</div><div class="result selected"><strong>Bagua Capital</strong><span>Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua</span><span>Elegida para revisar · falta confirmar</span></div><div class="result"><strong>Otra agencia Shalom</strong><span>Elige otra sede para comparar.</span></div></section>
+          <section class="review"><h4>¿Es el lugar correcto?</h4><p class="hint">Verifica la dirección. El mapa es solo ilustrativo.</p><div class="map" role="img" aria-label="Esquema conceptual de mapa, ubicación no exacta"><span class="map-label">Esquema ilustrativo</span><span class="map-credit">No es ubicación real</span></div><div class="selected"><strong>Bagua Capital</strong>Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Bagua - Amazonas</div><a class="change" href="#direction-three">Cambiar agencia</a><button class="confirm" type="button">Sí, confirmar esta sede</button></section></div>
+          <footer class="screen-foot">Solo después de confirmar aparecen los campos para preparar tu mensaje.</footer>
+        </div></div></figure>
+        <figure><figcaption>Móvil · lenguaje cercano, acción directa</figcaption><div class="window mobile-window"><div class="chrome"><i></i><i></i><i></i><span>390 px · conceptual</span></div><div class="screen">
+          <header class="bar"><div class="logo"><img src="../assets/babylittlemax-mark.jpg" alt=""><span>BabyLittleMax</span></div><span class="bar-note">Tu pedido</span></header>
+          <div class="hero"><h3>¿Es el lugar correcto?</h3><p>Revisa la dirección de recojo antes de seguir.</p></div>
+          <ol class="steps"><li>1 Elegir</li><li aria-current="step">2 Confirmar</li><li>3 Datos</li><li>4 Mensaje</li></ol>
+          <div class="work"><section class="review"><h4>Bagua Capital</h4><p class="hint">Sede elegida · todavía no confirmada</p><div class="map" role="img" aria-label="Esquema conceptual, ubicación no exacta"><span class="map-label">Mapa ilustrativo</span><span class="map-credit">No exacto</span></div><div class="selected">Jr. Amazonas C-9 Mz. 126 Lt. 25, Bagua - Bagua - Amazonas</div><a class="change" href="#direction-three">Elegir otra agencia</a><button class="confirm" type="button">Sí, confirmar esta sede</button><p class="offline">Si el mapa falla, puedes confirmar tras leer la dirección.</p></section></div>
+          <footer class="screen-foot">Propuesta estática · no envía datos.</footer>
+        </div></div></figure>
+      </div>
+      <div class="decision"><strong>Qué aporta</strong><span>Más calidez y personalidad sin reemplazar el logo del negocio.</span><span>Riesgo: lenguaje demasiado juguetón puede reducir claridad o confianza.</span></div>
+    </section>
+
+    <footer class="closing"><strong>En las tres propuestas:</strong> el logo real identifica a BabyLittleMax; Shalom aparece como courier; el mapa está marcado como conceptual; seleccionar no equivale a confirmar; datos y WhatsApp quedan para etapas posteriores. Las pantallas son estáticas y no buscan agencias ni recopilan información. <strong>Siguiente decisión:</strong> elegir una dirección (o combinar dos) antes de llevarla a la web funcional.</footer>
+  </main>
+</body>
+</html>
