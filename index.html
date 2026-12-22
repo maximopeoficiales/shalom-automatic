@@ -1,15 +1,27 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f7f9">
+    <meta name="theme-color" content="#794900">
     <meta
       name="description"
-      content="Comparte tus datos y elige la agencia Shalom que te conviene."
+      content="Elige tu agencia Shalom con BabyLittleMax. Selecciona la sede donde recogerás tu pedido y comparte tus datos por WhatsApp."
     >
-    <title>Elige tu agencia Shalom</title>
-    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <title>Elige tu agencia Shalom | BabyLittleMax</title>
+    <link rel="canonical" href="https://maximopeoficiales.github.io/shalom-automatic/">
+    <meta property="og:title" content="Elige tu agencia Shalom | BabyLittleMax">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://maximopeoficiales.github.io/shalom-automatic/">
+    <meta property="og:image" content="https://maximopeoficiales.github.io/shalom-automatic/assets/babylittlemax-og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logotipo BabyLittleMax: llama blanca y nombre de la tienda sobre fondo marrón.">
+    <meta property="og:description" content="Elige tu agencia Shalom con BabyLittleMax. Selecciona la sede donde recogerás tu pedido y comparte tus datos por WhatsApp.">
+    <meta property="og:site_name" content="BabyLittleMax">
+    <meta property="og:locale" content="es_PE">
+    <link rel="icon" href="./assets/babylittlemax-mark.jpg" type="image/jpeg">
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://tile.openstreetmap.org">
     <link
@@ -29,28 +41,36 @@
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="./" aria-label="Shalom, inicio">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-name">SHALOM</span>
+      <a class="brand" href="./" aria-label="BabyLittleMax, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="./assets/babylittlemax-mark.jpg" alt="" width="48" height="48">
+        </span>
+        <span class="brand-name">BabyLittleMax</span>
       </a>
-      <span class="header-note">Selección de agencia</span>
+      <span class="header-note">Tu pedido · agencia Shalom</span>
     </header>
 
     <main class="page-shell">
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">Tu envío, en el lugar correcto</p>
-        <h1 id="page-title">Elige tu agencia Shalom</h1>
+        <h1 id="page-title">Elige dónde recogerás tu pedido.</h1>
         <p class="intro-copy">
-          Comparte tus datos y selecciona la sede donde prefieres recoger tu envío.
+          Busca una agencia Shalom y revisa su nombre y dirección antes de confirmarla.
         </p>
       </section>
+
+      <ol class="progress" aria-label="Etapas de tu solicitud">
+        <li id="progress-search" aria-current="step">1 · Elegir sede</li>
+        <li id="progress-review">2 · Confirmar</li>
+        <li id="progress-details">3 · Tus datos</li>
+        <li id="progress-message">4 · Revisar mensaje</li>
+      </ol>
 
       <section class="finder-layout" aria-label="Buscar y elegir agencia">
         <div class="finder-panel">
           <div class="section-heading">
             <div>
-              <p class="step-label">Paso 1</p>
-              <h2>Busca una agencia</h2>
+              <h2>Agencias Shalom</h2>
+              <p class="section-hint">Busca por ciudad, dirección o nombre.</p>
             </div>
             <span class="result-count" id="result-count" aria-live="polite">Cargando…</span>
           </div>
@@ -69,7 +89,7 @@
 
           <button class="location-button" id="find-nearby" type="button">
             <span aria-hidden="true">◎</span>
-            <span>Usar mi ubicación para buscar cercanas</span>
+              <span>Ordenar por cercanía</span>
           </button>
           <p class="location-status" id="location-status" aria-live="polite">
             Tu ubicación solo se usa en este dispositivo para calcular distancias.
@@ -83,28 +103,35 @@
         <div class="map-panel">
           <div class="map-heading">
             <div>
-              <p class="step-label">Paso 2</p>
-              <h2>Confirma en el mapa</h2>
+              <h2 id="step-2-title">Encuentra y revisa una sede</h2>
+              <p class="section-hint" id="step-2-hint">Busca una agencia o acerca el mapa para ver ubicaciones cercanas.</p>
             </div>
-            <span class="map-legend"><i aria-hidden="true"></i> Sedes ubicadas</span>
           </div>
           <div
             id="agency-map"
             role="application"
             aria-label="Mapa de agencias Shalom disponibles"
           ></div>
+          <p class="map-status" id="map-status" aria-live="polite">
+            Acerca el mapa para ver sedes. También puedes buscarlas por nombre o dirección.
+          </p>
           <div class="selection-summary" id="selection-summary" aria-live="polite">
             <span class="selection-pin" aria-hidden="true">⌖</span>
-            <span>Selecciona una sede de la lista o del mapa.</span>
+            <span>Selecciona una sede de la lista o del mapa para revisar su dirección.</span>
           </div>
+          <button class="change-agency-button" id="change-agency" type="button" hidden>Cambiar agencia</button>
+          <button class="confirm-agency-button" id="confirm-agency" type="button" disabled>
+            Sí, confirmar esta sede
+          </button>
         </div>
       </section>
 
-      <section class="form-section" aria-labelledby="form-title">
+      <section class="form-section" aria-labelledby="form-title" hidden>
         <div class="form-intro">
-          <p class="step-label">Paso 3</p>
           <h2 id="form-title">Completa tus datos</h2>
-          <p>Revisa el resumen antes de abrir WhatsApp para enviar tu solicitud.</p>
+          <p id="confirmed-agency"></p>
+          <button class="change-agency-button" id="change-confirmed-agency" type="button">Cambiar agencia</button>
+          <p>Luego revisarás el mensaje antes de abrir WhatsApp. Tú decides si lo envías.</p>
         </div>
 
         <form id="customer-form" novalidate>
@@ -195,10 +222,10 @@
             <svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.46 0 .1 5.36.1 11.95c0 2.1.55 4.15 1.6 5.96L0 24l6.24-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.48-8.41ZM12.05 21.8h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.21-3.7.97.99-3.6-.23-.37a9.87 9.87 0 0 1-1.52-5.25c0-5.45 4.44-9.89 9.9-9.89a9.82 9.82 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.92 9.89Zm5.43-7.4c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.96 1.17-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.68-2.08-.18-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.02-1.05 2.48s1.08 2.88 1.23 3.08c.15.2 2.12 3.24 5.13 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.73 2.02-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35Z"/>
             </svg>
-            Enviar a WhatsApp
+            Revisar mensaje
           </button>
           <p class="submit-note">
-            WhatsApp no enviará el mensaje automáticamente. Revísalo y pulsa Enviar.
+            No guardamos tus datos. WhatsApp no enviará el mensaje automáticamente.
           </p>
         </form>
       </section>
@@ -206,8 +233,7 @@
       <dialog class="confirmation-modal" id="confirmation-modal" aria-labelledby="confirmation-title">
         <div class="modal-heading">
           <div>
-            <p class="step-label">Último paso</p>
-            <h2 id="confirmation-title">Confirma tu solicitud</h2>
+            <h2 id="confirmation-title">Revisa tu mensaje</h2>
           </div>
           <button
             class="modal-close"
@@ -234,8 +260,8 @@
       </dialog>
 
       <footer class="page-footer">
-        <span>La sede seleccionada debe confirmarse antes de realizar el envío.</span>
-        <span>© <span id="year"></span> Selección de agencia</span>
+        <span>BabyLittleMax no envía ni guarda tus datos desde esta página.</span>
+        <span>© <span id="year"></span> BabyLittleMax</span>
       </footer>
     </main>
   </body>

@@ -17,6 +17,23 @@ const elements = {
   internationalPhoneFields: document.querySelector("#international-phone-fields"),
   phoneCountryCode: document.querySelector("#phone-country-code"),
   selectionSummary: document.querySelector("#selection-summary"),
+  map: document.querySelector("#agency-map"),
+  mapStatus: document.querySelector("#map-status"),
+  finderLayout: document.querySelector(".finder-layout"),
+  formSection: document.querySelector(".form-section"),
+  changeAgency: document.querySelector("#change-agency"),
+  changeConfirmedAgency: document.querySelector("#change-confirmed-agency"),
+  confirmedAgency: document.querySelector("#confirmed-agency"),
+  progress: [
+    document.querySelector("#progress-search"),
+    document.querySelector("#progress-review"),
+    document.querySelector("#progress-details"),
+    document.querySelector("#progress-message"),
+  ],
+  step2Title: document.querySelector("#step-2-title"),
+  step2Hint: document.querySelector("#step-2-hint"),
+  confirmAgency: document.querySelector("#confirm-agency"),
+  formTitle: document.querySelector("#form-title"),
   form: document.querySelector("#customer-form"),
   formError: document.querySelector("#form-error"),
   confirmationModal: document.querySelector("#confirmation-modal"),
@@ -30,10 +47,12 @@ const elements = {
 
 let agencies = [];
 let selectedAgencyId = null;
+let confirmedAgencyId = null;
 let currentLocation = null;
 let map;
 let userLocationMarker = null;
 let markerByAgencyId = new Map();
+let visibleMarkerIds = new Set();
 
 document.querySelector("#year").textContent = new Date().getFullYear();
 elements.search.addEventListener("input", renderAgencyList);
@@ -42,6 +61,9 @@ elements.internationalPhoneToggle.addEventListener("click", toggleInternationalP
 elements.form.addEventListener("submit", handleFormSubmit);
 elements.closeConfirmation.addEventListener("click", closeConfirmationModal);
 elements.backToForm.addEventListener("click", closeConfirmationModal);
+elements.confirmAgency.addEventListener("click", confirmAgency);
+elements.changeAgency.addEventListener("click", changeAgency);
+elements.changeConfirmedAgency.addEventListener("click", changeAgency);
 elements.confirmationModal.addEventListener("click", (event) => {
   if (event.target === elements.confirmationModal) closeConfirmationModal();
 });
@@ -74,12 +96,15 @@ async function initialize() {
   try {
     initializeMap();
   } catch {
-    const mapContainer = document.querySelector("#agency-map");
+    const mapContainer = elements.map;
     mapContainer.replaceChildren();
     mapContainer.classList.add("map-unavailable");
-    mapContainer.textContent = "El mapa no está disponible. Puedes elegir una sede en la lista.";
+    mapContainer.textContent =
+      "El mapa no está disponible. Revisa la sede y su dirección en el resumen de abajo.";
+    elements.mapStatus.textContent =
+      "Sin mapa disponible. Comprueba la dirección escrita para confirmar la sede.";
     elements.locationStatus.textContent =
-      "El mapa no está disponible, pero puedes buscar y seleccionar una sede de la lista.";
+      "El mapa no está disponible. Puedes buscar una sede en la lista y confirmarla desde el resumen.";
   }
 }
 
@@ -94,23 +119,54 @@ function initializeMap() {
     maxZoom: 18,
   }).setView(PERU_CENTER, 5);
 
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+  });
+  tileLayer.on?.("tileerror", () => {
+    elements.mapStatus.textContent =
+      "No se pudo cargar el mapa completo. Revisa la dirección escrita antes de confirmar.";
+  });
+  tileLayer.addTo(map);
 
   map.fitBounds(PERU_BOUNDS, { padding: [20, 20] });
 
   const mappedAgencies = agencies.filter(hasVerifiedCoordinates);
 
   for (const agency of mappedAgencies) {
-    const marker = L.marker([agency.latitude, agency.longitude]).addTo(map);
+    const marker = L.marker([agency.latitude, agency.longitude]);
     marker.bindPopup(createPopupContent(agency));
-    marker.on("click", () => selectAgency(agency.id));
+    marker.on("click", () => selectAgency(agency.id, "map"));
     markerByAgencyId.set(agency.id, marker);
   }
 
+  map.on("zoomend moveend", updateVisibleMarkers);
+  updateVisibleMarkers();
   window.setTimeout(() => map.invalidateSize(), 0);
+}
+
+function updateVisibleMarkers() {
+  if (!map) return;
+
+  const detailedView = map.getZoom() >= 9;
+  const bounds = detailedView ? map.getBounds() : null;
+  for (const [agencyId, marker] of markerByAgencyId) {
+    const visible = detailedView && bounds.contains(marker.getLatLng());
+    const alreadyVisible = visibleMarkerIds.has(agencyId);
+    if (visible && !alreadyVisible) {
+      marker.addTo(map);
+      visibleMarkerIds.add(agencyId);
+    } else if (!visible && alreadyVisible) {
+      marker.remove();
+      visibleMarkerIds.delete(agencyId);
+    }
+  }
+
+  if (!selectedAgencyId) {
+    elements.mapStatus.textContent = detailedView
+      ? "Sedes cercanas visibles. Elige una para revisar su dirección."
+      : "Acerca el mapa para ver sedes. También puedes buscarlas por nombre o dirección.";
+  }
 }
 
 function createPopupContent(agency) {
@@ -123,9 +179,12 @@ function createPopupContent(agency) {
   title.textContent = agency.name;
   address.textContent = agency.address || "Dirección no disponible";
   selectButton.type = "button";
-  selectButton.textContent = "Elegir esta sede";
+   selectButton.textContent = "Revisar esta sede";
   selectButton.className = "popup-select";
-  selectButton.addEventListener("click", () => selectAgency(agency.id));
+  selectButton.addEventListener("click", () => {
+    selectAgency(agency.id, "popup");
+    scrollToStep(elements.step2Title);
+  });
 
   actions.className = "popup-actions";
   actions.append(selectButton);
@@ -192,7 +251,7 @@ function renderAgencyList() {
       "aria-label",
       `Elegir ${agency.name}${agency.address ? `, ${agency.address}` : ""}`,
     );
-    selectButton.addEventListener("click", () => selectAgency(agency.id));
+    selectButton.addEventListener("click", () => selectAgency(agency.id, "list"));
 
     top.className = "agency-card-top";
     name.textContent = agency.name;
@@ -240,11 +299,61 @@ function createGoogleMapsLink(agency, label) {
   return link;
 }
 
-function selectAgency(agencyId) {
+function focusStep(target) {
+  target.focus({ preventScroll: true });
+}
+
+function scrollToStep(target) {
+  target.setAttribute("tabindex", "-1");
+  target.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    block: "start",
+  });
+  focusStep(target);
+}
+
+function setProgress(step) {
+  elements.progress.forEach((item, index) => {
+    if (index === step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+}
+
+function changeAgency() {
+  selectedAgencyId = null;
+  confirmedAgencyId = null;
+  elements.confirmAgency.disabled = true;
+  elements.changeAgency.hidden = true;
+  elements.formSection.hidden = true;
+  elements.finderLayout.classList.remove("is-reviewing");
+  elements.finderLayout.classList.remove("is-confirmed");
+  elements.selectionSummary.classList.remove("has-selection");
+  elements.map.parentElement.classList.remove("has-unverified-selection");
+  elements.mapStatus.textContent =
+    "Acerca el mapa para ver sedes. También puedes buscarlas por nombre o dirección.";
+  elements.step2Title.textContent = "Encuentra y revisa una sede";
+  elements.step2Hint.textContent =
+    "Busca una agencia o acerca el mapa para ver ubicaciones cercanas.";
+  elements.selectionSummary.textContent = "Selecciona una sede de la lista o del mapa para revisar su dirección.";
+  elements.formError.hidden = true;
+  setProgress(0);
+  renderAgencyList();
+  scrollToStep(elements.search);
+}
+
+function selectAgency(agencyId, source) {
   const agency = agencies.find((item) => item.id === agencyId);
   if (!agency) return;
 
+  if (selectedAgencyId !== agency.id) confirmedAgencyId = null;
   selectedAgencyId = agency.id;
+  elements.confirmAgency.disabled = false;
+  elements.changeAgency.hidden = false;
+  elements.finderLayout.classList.add("is-reviewing");
+  elements.finderLayout.classList.remove("is-confirmed");
+  if (map) window.setTimeout(() => map.invalidateSize(), 0);
+  elements.formSection.hidden = true;
+  setProgress(1);
   renderAgencyList();
   elements.selectionSummary.replaceChildren();
   elements.selectionSummary.classList.add("has-selection");
@@ -258,16 +367,41 @@ function selectAgency(agencyId) {
   const coordinatesNote = hasVerifiedCoordinates(agency)
     ? "Coordenadas verificadas"
     : "Ubicación pendiente de verificación";
-  details.textContent = `${agency.name} — ${agency.address || "dirección pendiente"} · ${coordinatesNote}`;
+  elements.mapStatus.textContent = hasVerifiedCoordinates(agency)
+    ? "Comprueba también el nombre y la dirección escritos antes de confirmar."
+    : "Esta sede no tiene ubicación verificada en el mapa. Confirma usando la dirección escrita.";
+  elements.map.parentElement.classList.toggle(
+    "has-unverified-selection",
+    !hasVerifiedCoordinates(agency),
+  );
+  elements.step2Title.textContent = "¿Es esta la sede correcta?";
+  elements.step2Hint.textContent = "Comprueba el nombre y la dirección antes de confirmar.";
+  details.textContent =
+    `Por confirmar: ${agency.name} — ${agency.address || "dirección pendiente"} · ${coordinatesNote}`;
   elements.selectionSummary.append(icon, details);
   elements.formError.hidden = true;
   if (elements.confirmationModal.open) closeConfirmationModal();
 
   const marker = markerByAgencyId.get(agency.id);
-  if (marker && map) {
+  if (source === "list" && marker && map) {
     map.setView(marker.getLatLng(), Math.max(map.getZoom(), 13));
-    marker.openPopup();
+    updateVisibleMarkers();
+    if (!window.matchMedia("(max-width: 520px)").matches) marker.openPopup();
   }
+  if (source === "list") scrollToStep(elements.step2Title);
+}
+
+function confirmAgency() {
+  if (!selectedAgencyId) return;
+  confirmedAgencyId = selectedAgencyId;
+  const agency = agencies.find((item) => item.id === selectedAgencyId);
+  elements.confirmedAgency.textContent =
+    `Sede confirmada: ${agency.name} — ${agency.address || "dirección pendiente"}`;
+  elements.formSection.hidden = false;
+  elements.finderLayout.classList.add("is-confirmed");
+  setProgress(2);
+  elements.formError.hidden = true;
+  scrollToStep(elements.formTitle);
 }
 
 function findNearbyAgencies() {
@@ -294,41 +428,25 @@ function findNearbyAgencies() {
       };
       renderAgencyList();
 
-      const nearest = agencies
-        .filter(hasVerifiedCoordinates)
-        .sort(
-          (left, right) =>
-            distanceKm(
-              currentLocation.latitude,
-              currentLocation.longitude,
-              left.latitude,
-              left.longitude,
-            ) -
-            distanceKm(
-              currentLocation.latitude,
-              currentLocation.longitude,
-              right.latitude,
-              right.longitude,
-            ),
-        )[0];
-
-      if (nearest) {
+      if (agencies.some(hasVerifiedCoordinates)) {
         elements.locationStatus.textContent =
-          "Resultados ordenados por distancia aproximada en línea recta. Elige o cambia la sede.";
-        selectAgency(nearest.id);
-        map.setView([coords.latitude, coords.longitude], 10);
-        if (userLocationMarker) {
-          userLocationMarker.remove();
+          "Resultados ordenados por distancia aproximada en línea recta. Elige una sede.";
+        if (map && window.L) {
+          map.setView([coords.latitude, coords.longitude], 10);
+          updateVisibleMarkers();
+          if (userLocationMarker) {
+            userLocationMarker.remove();
+          }
+          userLocationMarker = L.circleMarker([coords.latitude, coords.longitude], {
+            radius: 7,
+            color: "#ffffff",
+            weight: 3,
+            fillColor: "#794900",
+            fillOpacity: 1,
+          })
+            .addTo(map)
+            .bindPopup("Tu ubicación actual");
         }
-        userLocationMarker = L.circleMarker([coords.latitude, coords.longitude], {
-          radius: 7,
-          color: "#ffffff",
-          weight: 3,
-          fillColor: "#155eef",
-          fillOpacity: 1,
-        })
-          .addTo(map)
-          .bindPopup("Tu ubicación actual");
       } else {
         elements.locationStatus.textContent =
           "No hay sedes con coordenadas verificadas. Puedes buscar y elegir una sede manualmente.";
@@ -412,6 +530,10 @@ function handleFormSubmit(event) {
     elements.formError.textContent = "Selecciona una agencia antes de continuar.";
     elements.formError.hidden = false;
     valid = false;
+  } else if (confirmedAgencyId !== agency.id) {
+    elements.formError.textContent = "Confirma la sede seleccionada antes de continuar.";
+    elements.formError.hidden = false;
+    valid = false;
   }
   if (!valid) return;
 
@@ -465,11 +587,13 @@ function handleFormSubmit(event) {
   }
   elements.whatsappConfirmLink.href =
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  setProgress(3);
   elements.confirmationModal.showModal();
 }
 
 function closeConfirmationModal() {
   if (elements.confirmationModal.open) elements.confirmationModal.close();
+  setProgress(2);
   elements.submitButton.focus();
 }
 
